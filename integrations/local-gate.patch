@@ -1,0 +1,17 @@
+--- a/scripts/ci/local-gate.sh
++++ b/scripts/ci/local-gate.sh
+@@ -148,5 +148,14 @@
+   run_step acceptance-advisory "python3 scripts/ci/acceptance.py check --mode local --evidence ${EVIDENCE_DIR} || true"
+ fi
+ 
++# claimkit: advisory claim verdicts recorded beside the gate evidence. Never fatal: an
++# unproven claim is data (claims.exit carries the CLI exit code), not a gate failure.
++CLAIMKIT_HELPER="${CLAIMKIT_HELPER:-${HOME}/Documents/deepseek-harness/default-workspace/claimkit/integrations/claims-evidence.sh}"
++if [[ -f "${CLAIMKIT_HELPER}" ]]; then
++  run_step claims-advisory "bash '${CLAIMKIT_HELPER}' '${EVIDENCE_DIR}' '$(pwd)' package"
++else
++  log "claimkit helper not found at ${CLAIMKIT_HELPER}; skipping claim verdicts"
++fi
++
+ GATE_END="$(date +%s)"
+ GATE_TOTAL=$((GATE_END - GATE_START))

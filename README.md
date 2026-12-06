@@ -107,6 +107,7 @@ Early. The core resolver and CLI work against synthetic manifests. Not yet imple
 src/core/        pure model + resolver (no I/O)
 src/cli/         claimkit verify
 plugin/          DSH Host plugin exposing claimkit_verify (no verification logic)
+integrations/    gate helper that records claim verdicts beside gate evidence
 tests/           node:test suites + synthetic fixtures
 ```
 

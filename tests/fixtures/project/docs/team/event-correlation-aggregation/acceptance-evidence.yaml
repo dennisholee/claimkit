@@ -1,0 +1,10 @@
+schema: acceptance-evidence/v1
+
+acs:
+  AC-T-01:
+    owner: test-automation
+    tier: build
+    coverage_status: EVIDENCED_LOCAL
+    evidence:
+      - kind: junit
+        target: com.eventhub.aggregation.domain.FixtureTest

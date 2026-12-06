@@ -1,0 +1,2 @@
+AC_ID,Domain,Lens,Criterion,Sources,Primary_Cases,Status,Tier,Closure_Action,Coverage_Status,Owner,Waiver
+AC-T-01,C1 Test,Q1 nominal,The fixture claim is evidenced by a unit test,design §1,T1,CASE_DEFINED_BUILD,build,Run the unit suite,EVIDENCED_LOCAL,test-automation,
