@@ -12,6 +12,7 @@ import { parseCsv } from './csv.ts'
 import { changedPathsSince, headCommit } from './git.ts'
 import { parseEvidenceYaml } from './evidence-yaml.ts'
 import { moduleForTarget, packageForTarget } from './scope.ts'
+import { loadScopeConfig, scopeOverride } from './scope-config.ts'
 
 const DOCS = 'docs/team/event-correlation-aggregation'
 const SERVICE = 'services/aggregation'
@@ -98,6 +99,7 @@ export function verifyRepo(
   const waiverAt = index('Waiver')
 
   const bindings = parseEvidenceYaml(readFileSync(bindingsFile, 'utf8')).acs
+  const scopeConfig = loadScopeConfig(repoPath)
   const evidence = [
     ...loadEvidenceBundles(join(docs, 'evidence')),
     ...extraEvidenceDirs.flatMap((dir) => loadEvidenceBundles(dir)),
@@ -115,8 +117,14 @@ export function verifyRepo(
     const verifiers: Verifier[] = []
     for (const item of binding.evidence) {
       const mapped = toVerifier(item.kind, item.target, policy)
+      const override = scopeOverride(scopeConfig, id, item.target)
+      if (override !== undefined) {
+        mapped.verifier.scope = [...override]
+        for (const prefix of override) scopes.add(prefix)
+      } else {
+        for (const prefix of mapped.scope) scopes.add(prefix)
+      }
       verifiers.push(mapped.verifier)
-      for (const prefix of mapped.scope) scopes.add(prefix)
     }
 
     claims.push({

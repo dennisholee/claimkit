@@ -71,6 +71,26 @@ node /path/to/claimkit/src/cli/verify.ts \
 Run that after a full gate at `HEAD` and every claim should read `PASS` or `WAIVED`. Anything else is
 a genuine finding: either the evidence is stale or the resolver's scope is wrong.
 
+### Supplying scope for claims that cannot derive it
+
+Some targets have no derivable path scope: an end-to-end case named `f2b` covers several modules, and
+the adapter can only see its name. Add `<repo>/.claimkit/scope.json` to supply the mapping:
+
+```json
+{
+  "targets": {
+    "f2b": ["services/aggregation/aggregation-rekey", "services/aggregation/aggregation-close"]
+  },
+  "claims": {
+    "AC-C3-01": ["services/aggregation"]
+  }
+}
+```
+
+`claims` takes precedence over `targets`; a missing file or an empty array leaves the derived scope
+unchanged. A copy-paste starting point with the real e2e case names is in
+`integrations/scope.json.example`.
+
 ## Quick start
 
 Requires Node 22.18+ (native TypeScript, built-in test runner). The test suite needs no

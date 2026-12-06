@@ -50,3 +50,16 @@ Treat it as its own change with its own test.
 `package` is the default because it is the setting that produced a usable report on a real
 repository (19 pass, 21 stale) rather than an almost entirely stale one. Pass `module` for the
 conservative reading.
+
+## Scope overrides
+
+Claim scope is derived from a Java test class or defaulted to the whole service. When neither is
+right — an end-to-end case that covers two modules, a claim that spans a service — copy
+`scope.json.example` to `<repo>/.claimkit/scope.json` and fill in the paths:
+
+```json
+{ "targets": { "f2b": ["services/aggregation/aggregation-rekey"] } }
+```
+
+Empty arrays are inert, so an unmodified copy changes nothing. `claims` entries take precedence over
+`targets` entries.

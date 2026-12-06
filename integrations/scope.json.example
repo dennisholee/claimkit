@@ -1,0 +1,12 @@
+{
+  "_comment": "Optional scope overrides for claimkit. Copy to <repo>/.claimkit/scope.json. Empty arrays are inert: a target with no paths keeps its derived scope. `claims` wins over `targets`.",
+  "targets": {
+    "f2b": [],
+    "claim": [],
+    "ex02": [],
+    "ex10": [],
+    "ex11-13": [],
+    "ex12": []
+  },
+  "claims": {}
+}
