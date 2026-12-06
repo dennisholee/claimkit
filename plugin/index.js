@@ -116,7 +116,7 @@ export function apply(ctx) {
             if (value.failing.length > 0) {
               lines.push('Report these verdicts as unproven; do not claim completion for them.')
             }
-            return lines.join('\n')
+            return [{ type: 'text', text: lines.join('\n') }]
           },
         },
         async execute(args, exec) {
