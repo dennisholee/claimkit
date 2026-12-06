@@ -57,6 +57,20 @@ never affects a verdict; it only groups the report so an expected gap does not d
 evidence is recorded in the repository, which is a fact about the evidence corpus rather than a
 defect in the tool.
 
+### Checking a fresh gate without committing its evidence
+
+A gate writes its bundle to a temporary directory. Point claimkit at it instead of waiting for the
+bundle to be committed:
+
+```bash
+scripts/ci/local-gate.sh --quick --evidence-dir /tmp/gate-$$
+node /path/to/claimkit/src/cli/verify.ts \
+  --repo . --evidence-dir /tmp/gate-$$ --scope package --summary
+```
+
+Run that after a full gate at `HEAD` and every claim should read `PASS` or `WAIVED`. Anything else is
+a genuine finding: either the evidence is stale or the resolver's scope is wrong.
+
 ## Quick start
 
 Requires Node 22.18+ (native TypeScript, built-in test runner). The test suite needs no

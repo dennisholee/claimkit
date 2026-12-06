@@ -1,0 +1,31 @@
+name: ci
+
+# Public repository: GitHub Actions minutes are free here, unlike the private-repo quota that
+# suspended the EventAggregator workflows (D109).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # No install needed: Node runs TypeScript natively and provides the test runner.
+      - name: Test
+        run: node --test
+      - name: Typecheck
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck

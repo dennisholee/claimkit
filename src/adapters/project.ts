@@ -74,7 +74,11 @@ function waiverFrom(text: string | undefined): Waiver | undefined {
 }
 
 /** Resolve all claims of the project at `repoPath`. Read-only. */
-export function verifyRepo(repoPath: string, policy: ScopePolicy = 'module'): ProjectReport {
+export function verifyRepo(
+  repoPath: string,
+  policy: ScopePolicy = 'module',
+  extraEvidenceDirs: readonly string[] = [],
+): ProjectReport {
   const docs = join(repoPath, DOCS)
   const matrixFile = join(docs, 'acceptance-matrix.csv')
   const bindingsFile = join(docs, 'acceptance-evidence.yaml')
@@ -94,7 +98,10 @@ export function verifyRepo(repoPath: string, policy: ScopePolicy = 'module'): Pr
   const waiverAt = index('Waiver')
 
   const bindings = parseEvidenceYaml(readFileSync(bindingsFile, 'utf8')).acs
-  const evidence = loadEvidenceBundles(join(docs, 'evidence'))
+  const evidence = [
+    ...loadEvidenceBundles(join(docs, 'evidence')),
+    ...extraEvidenceDirs.flatMap((dir) => loadEvidenceBundles(dir)),
+  ]
   const head = headCommit(repoPath)
 
   const claims: Claim[] = []

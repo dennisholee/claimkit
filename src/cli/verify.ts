@@ -30,6 +30,9 @@ function usage(): string {
     'Options:',
     '  -r, --repo <path>        repository root',
     '  -m, --manifest <path>    manifest JSON: { head, changedPaths, claims, evidence }',
+    '      --evidence-dir <p>   extra evidence bundle directory (repeatable), e.g. a gate run',
+    '      --scope <mode>       module (default, conservative) or package (tighter)',
+    '      --tier <name>        all (default), build, release, or non-matrix',
     '      --json               emit JSON instead of a table',
     '      --summary            print verdict counts after the table',
     '  -h, --help               show this help',
@@ -83,6 +86,7 @@ function main(): number {
       manifest: { type: 'string', short: 'm' },
       scope: { type: 'string', default: 'module' },
       tier: { type: 'string', default: 'all' },
+      'evidence-dir': { type: 'string', multiple: true },
       json: { type: 'boolean', default: false },
       summary: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
@@ -103,7 +107,7 @@ function main(): number {
 
   if (values.repo !== undefined) {
     const policy = values.scope === 'package' ? 'package' : 'module'
-    const report = verifyRepo(values.repo, policy)
+    const report = verifyRepo(values.repo, policy, values['evidence-dir'] ?? [])
     head = report.head
     rows = report.rows
   } else {
