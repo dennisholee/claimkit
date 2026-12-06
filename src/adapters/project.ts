@@ -11,11 +11,18 @@ import { loadEvidenceBundles } from './bundles.ts'
 import { parseCsv } from './csv.ts'
 import { changedPathsSince, headCommit } from './git.ts'
 import { parseEvidenceYaml } from './evidence-yaml.ts'
-import { moduleForTarget } from './scope.ts'
+import { moduleForTarget, packageForTarget } from './scope.ts'
 
 const DOCS = 'docs/team/event-correlation-aggregation'
 const SERVICE = 'services/aggregation'
 const WAIVER_NO_EXPIRY = '9999-12-31T00:00:00Z'
+
+/**
+ * How much a source change counts as invalidating a claim.
+ * `module` is coarse and conservative; `package` is tighter and can pass claims
+ * whose module changed outside the tested package.
+ */
+export type ScopePolicy = 'module' | 'package'
 
 export interface ProjectReport {
   head: string
@@ -26,14 +33,26 @@ export interface ProjectReport {
 export function toVerifier(
   kind: string,
   target: string,
+  policy: ScopePolicy = 'module',
 ): { verifier: Verifier; scope: string[] } {
   if (kind === 'junit') {
     const module = moduleForTarget(target)
     const step = target.includes('.adapter.out.mongo') || /IT$/.test(target) ? 'mongo-it' : 'unit'
-    return {
-      verifier: { kind: 'junit', target: step, scope: module ? [`${SERVICE}/${module}`] : [] },
-      scope: module ? [`${SERVICE}/${module}`] : [],
+    if (module === null) {
+      return { verifier: { kind: 'junit', target: step, scope: [] }, scope: [] }
     }
+    if (policy === 'package') {
+      const location = packageForTarget(target)
+      if (location !== null) {
+        const scopes = [
+          `${SERVICE}/${module}/src/main/java/${location.pkg}`,
+          `${SERVICE}/${module}/src/test/java/${location.pkg}`,
+        ]
+        return { verifier: { kind: 'junit', target: step, scope: scopes }, scope: scopes }
+      }
+    }
+    const scopes = [`${SERVICE}/${module}`]
+    return { verifier: { kind: 'junit', target: step, scope: scopes }, scope: scopes }
   }
   if (kind === 'e2e') {
     // Case names live in the E2E summary, not in index.json steps; verify at step level.
@@ -55,7 +74,7 @@ function waiverFrom(text: string | undefined): Waiver | undefined {
 }
 
 /** Resolve all claims of the project at `repoPath`. Read-only. */
-export function verifyRepo(repoPath: string): ProjectReport {
+export function verifyRepo(repoPath: string, policy: ScopePolicy = 'module'): ProjectReport {
   const docs = join(repoPath, DOCS)
   const matrixFile = join(docs, 'acceptance-matrix.csv')
   const bindingsFile = join(docs, 'acceptance-evidence.yaml')
@@ -88,7 +107,7 @@ export function verifyRepo(repoPath: string): ProjectReport {
     const scopes = new Set<string>()
     const verifiers: Verifier[] = []
     for (const item of binding.evidence) {
-      const mapped = toVerifier(item.kind, item.target)
+      const mapped = toVerifier(item.kind, item.target, policy)
       verifiers.push(mapped.verifier)
       for (const prefix of mapped.scope) scopes.add(prefix)
     }

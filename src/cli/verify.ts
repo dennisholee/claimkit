@@ -66,6 +66,7 @@ function main(): number {
     options: {
       repo: { type: 'string', short: 'r' },
       manifest: { type: 'string', short: 'm' },
+      scope: { type: 'string', default: 'module' },
       json: { type: 'boolean', default: false },
       summary: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
@@ -85,7 +86,8 @@ function main(): number {
   let rows: VerdictRow[]
 
   if (values.repo !== undefined) {
-    const report = verifyRepo(values.repo)
+    const policy = values.scope === 'package' ? 'package' : 'module'
+    const report = verifyRepo(values.repo, policy)
     head = report.head
     rows = report.rows
   } else {

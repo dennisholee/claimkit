@@ -29,6 +29,18 @@ A commit moving is not automatically a problem. A claim declares path `scope`; e
 
 A claim with no declared scope is treated conservatively: evidence predating `HEAD` is `STALE`.
 
+### Scope policy
+
+`--scope module` (default) invalidates a claim when anything in its module changed. It is coarse and
+conservative: it can produce false `STALE`.
+
+`--scope package` narrows to the test class's own package under `src/main/java` and `src/test/java`.
+It is tighter and can produce a false `PASS` when the change is in a dependency outside the package.
+Choose it only when you accept that trade-off.
+
+Measured on one Java repository with the same evidence: module scope gave `PASS=1 STALE=51`, package
+scope gave `PASS=20 STALE=32`. The 19-verdict difference is the concrete cost of the coarse rule.
+
 ## Quick start
 
 Requires Node 22.18+ (native TypeScript, built-in test runner). No dependencies.

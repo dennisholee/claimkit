@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { parseCsv } from '../src/adapters/csv.ts'
 import { parseEvidenceYaml } from '../src/adapters/evidence-yaml.ts'
 import { moduleForTarget } from '../src/adapters/scope.ts'
+import { toVerifier } from '../src/adapters/project.ts'
 
 test('csv keeps commas and quotes inside quoted fields', () => {
   const rows = parseCsv('A,B\nAC-1,"key is tenantId, not raw",ok\n')
@@ -63,4 +64,21 @@ test('module scope derives from the Java package segment', () => {
     'aggregation-aggregator',
   )
   assert.equal(moduleForTarget('D30'), null)
+})
+
+test('package scope policy narrows to the test package and its main sources', () => {
+  const { verifier } = toVerifier(
+    'junit',
+    'com.eventhub.aggregation.domain.CorrelationKeyTest',
+    'package',
+  )
+  assert.deepEqual(verifier.scope, [
+    'services/aggregation/aggregation-domain/src/main/java/com/eventhub/aggregation/domain',
+    'services/aggregation/aggregation-domain/src/test/java/com/eventhub/aggregation/domain',
+  ])
+})
+
+test('module scope policy stays the default and stays coarse', () => {
+  const { verifier } = toVerifier('junit', 'com.eventhub.aggregation.domain.CorrelationKeyTest')
+  assert.deepEqual(verifier.scope, ['services/aggregation/aggregation-domain'])
 })
