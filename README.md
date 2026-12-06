@@ -1,0 +1,85 @@
+# claimkit
+
+Verification ledger for agent-produced work: **bind claims to recorded evidence and compute a verdict.**
+
+Every agent reports "done". claimkit makes that a checkable statement instead of a greeting.
+
+```text
+CLAIM            VERDICT       EVIDENCE                 REASON
+AC-C1-02         PASS          2026-11-28_local-gate    no scoped changes since 8b2ebd1
+AC-MT-M4-O7-02   STALE         2026-11-28_local-gate    1 scoped path(s) changed since 8b2ebd1
+AC-S4-CLOSE-02   MISSING       -                        no recorded evidence satisfies any verifier
+```
+
+## Closed-world verdicts
+
+| Verdict | Meaning |
+|---|---|
+| `PASS` | Required evidence present, fresh, in scope for this commit |
+| `STALE` | Evidence exists but a scoped path changed since it was recorded |
+| `MISSING` | A required evidence target was never recorded |
+| `UNVERIFIABLE` | The matching evidence came from a dirty tree |
+| `WAIVED` | A time-boxed exception with an owner, reason, and cited decision |
+
+Absence of evidence is a state, never a pass.
+
+## Scope-aware freshness
+
+A commit moving is not automatically a problem. A claim declares path `scope`; evidence stays valid as long as **no path inside that scope changed** since the evidence commit. Docs churn does not invalidate an identity claim. A source change in the covered module does.
+
+A claim with no declared scope is treated conservatively: evidence predating `HEAD` is `STALE`.
+
+## Quick start
+
+Requires Node 22.18+ (native TypeScript, built-in test runner). No dependencies.
+
+```bash
+node --test                                    # run the suite
+node src/cli/verify.ts --manifest tests/fixtures/manifests/example.json
+node src/cli/verify.ts -m tests/fixtures/manifests/example.json --json
+```
+
+Exit code is `1` when any claim is `STALE`, `MISSING`, or `UNVERIFIABLE`, so it can gate a pipeline without parsing output.
+
+Manifest shape:
+
+```jsonc
+{
+  "head": "9ec9e87",
+  "changedPaths": ["services/aggregation/aggregation-rekey/src/main/..."],
+  "claims": [
+    {
+      "id": "AC-C1-02",
+      "scope": ["services/aggregation/aggregation-domain"],
+      "verifiers": [{ "kind": "junit", "target": "unit" }]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "2026-11-28_local-gate",
+      "commit": "8b2ebd1",
+      "dirty": false,
+      "steps": [{ "step": "unit", "result": "PASS", "duration_s": 169 }]
+    }
+  ]
+}
+```
+
+## Status
+
+Early. The core resolver and CLI work against synthetic manifests. Not yet implemented: adapters that read a real repository's acceptance matrix and evidence bundles, git-derived `changedPaths`, OIDC issuer identity, and the DSH plugin.
+
+## Layout
+
+```text
+src/core/        pure model + resolver (no I/O)
+src/cli/         claimkit verify
+src/dsh-plugin/  placeholder for the DSH plugin surface
+tests/           node:test suites + synthetic fixtures
+```
+
+`src/core` has no filesystem, git, or network access so it can be unit-tested and reused by every surface.
+
+## License
+
+Not yet decided.

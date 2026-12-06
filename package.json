@@ -1,0 +1,23 @@
+{
+  "name": "claimkit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Verification ledger for agent-produced work: bind claims to recorded evidence and compute verdicts.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit",
+    "verify": "node src/cli/verify.ts"
+  },
+  "keywords": [
+    "agents",
+    "verification",
+    "evidence",
+    "provenance",
+    "attestation",
+    "ci"
+  ]
+}

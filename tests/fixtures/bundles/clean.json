@@ -1,0 +1,12 @@
+{
+  "id": "2026-11-28_local-gate",
+  "commit": "8b2ebd1",
+  "dirty": false,
+  "result": "SUMMARY passed=6 failed=0 steps=6 total=1972s",
+  "steps": [
+    { "step": "unit", "result": "PASS", "duration_s": 169 },
+    { "step": "mongo-it", "result": "PASS", "duration_s": 147 },
+    { "step": "e2e", "result": "PASS", "duration_s": 1507 }
+  ],
+  "producedAt": "2026-11-28T03:10:22Z"
+}

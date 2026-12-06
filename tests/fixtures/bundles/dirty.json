@@ -1,0 +1,11 @@
+{
+  "id": "2026-11-29_multi-input-gate",
+  "commit": "04653f7",
+  "dirty": true,
+  "result": "SUMMARY passed=6 failed=0 steps=6 total=1801s",
+  "steps": [
+    { "step": "unit", "result": "PASS", "duration_s": 160 },
+    { "step": "e2e", "result": "PASS", "duration_s": 1400 }
+  ],
+  "producedAt": "2026-11-29T05:40:00Z"
+}

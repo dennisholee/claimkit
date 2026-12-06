@@ -1,0 +1,41 @@
+{
+  "head": "9ec9e87",
+  "changedPaths": [
+    "services/aggregation/aggregation-rekey/src/main/java/com/eventhub/aggregation/rekey/adapter/out/metrics/RekeyLagMetrics.java",
+    "docs/team/event-correlation-aggregation/design.md"
+  ],
+  "claims": [
+    {
+      "id": "AC-C1-02",
+      "statement": "Correlation key is tenantId + NUL + correlationId",
+      "scope": ["services/aggregation/aggregation-domain"],
+      "verifiers": [{ "kind": "junit", "target": "unit" }]
+    },
+    {
+      "id": "AC-MT-M4-O7-02",
+      "statement": "Multi-input union satisfies release acceptance for rekey",
+      "scope": ["services/aggregation/aggregation-rekey"],
+      "verifiers": [{ "kind": "gate", "target": "e2e" }]
+    },
+    {
+      "id": "AC-S4-CLOSE-02",
+      "statement": "Close/finality path is exercised end to end",
+      "scope": ["services/aggregation/aggregation-monitor"],
+      "verifiers": [{ "kind": "e2e", "target": "close" }]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "2026-11-28_local-gate",
+      "commit": "8b2ebd1",
+      "dirty": false,
+      "result": "SUMMARY passed=6 failed=0 steps=6 total=1972s",
+      "steps": [
+        { "step": "unit", "result": "PASS", "duration_s": 169 },
+        { "step": "mongo-it", "result": "PASS", "duration_s": 147 },
+        { "step": "e2e", "result": "PASS", "duration_s": 1507 }
+      ],
+      "producedAt": "2026-11-28T03:10:22Z"
+    }
+  ]
+}
