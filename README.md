@@ -159,4 +159,7 @@ not required to use the CLI.
 
 ## License
 
-Not yet decided.
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Copyright 2026 Dennis Lee. This license was chosen for the repository; confirm it matches your
+employment or client agreements before publishing a package or accepting contributions.
