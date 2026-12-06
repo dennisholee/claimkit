@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Claimkit verification",
+    "description": "Computes closed-world verdicts for a repository's claims by binding each one to recorded evidence.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+# Bundle patch: inserts the claimkit verification tool into the Host plugin list.
+#
+# `inject = ['tools']` in index.js keeps activation ordered after the tool
+# registry, which every profile already mounts.
+- insert:
+    - id: claimkit
+      name: '@local/claimkit'

@@ -1,13 +1,8 @@
-# DSH plugin surface (placeholder)
+# Moved
 
-Not implemented yet. This directory is intentionally empty of code.
+The DSH plugin now lives at [`plugin/`](../../plugin) at the repository root, as a real bundle
+(`package.json` + `cordis.patch.yml` + `index.js` + locale, icon, and detail document).
 
-The plugin will be a thin adapter over `src/core`, delivering three capabilities inside DeepSeek
-Harness:
-
-- an `attest_verify`-style tool the agent can call,
-- a `/claimkit` human command,
-- an event hook that captures gate results (`tools/result`) as evidence.
-
-The plugin must contain no verification logic. See the repository README for the sequencing: core and
-CLI first, plugin after the resolver is proven against a real repository.
+It stays out of `src/` on purpose: `src/` is the Node/TypeScript runtime, while `plugin/` is a
+package the Harness installs. The plugin holds no verification logic — it shells out to
+`src/cli/verify.ts`.

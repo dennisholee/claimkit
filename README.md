@@ -104,11 +104,21 @@ Early. The core resolver and CLI work against synthetic manifests. Not yet imple
 ```text
 src/core/        pure model + resolver (no I/O)
 src/cli/         claimkit verify
-src/dsh-plugin/  placeholder for the DSH plugin surface
+plugin/          DSH Host plugin exposing claimkit_verify (no verification logic)
 tests/           node:test suites + synthetic fixtures
 ```
 
 `src/core` has no filesystem, git, or network access so it can be unit-tested and reused by every surface.
+
+## DSH plugin
+
+`plugin/` is a Host bundle that exposes `claimkit_verify` as a tool inside DeepSeek Harness. It shells
+out to `src/cli/verify.ts` and returns verdict counts plus up to twenty failing claims. It carries no
+verification logic, so the rules live in one place.
+
+Prepare it for install with **Plugins → Add plugin** pointing at `plugin/`, or
+`plugin_manager` `install_bundle` with that directory. Installation is a profile-level change and is
+not required to use the CLI.
 
 ## License
 

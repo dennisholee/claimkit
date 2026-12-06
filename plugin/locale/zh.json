@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Claimkit 证据核验",
+    "description": "把仓库中的各项声明绑定到已记录的证据，并给出闭环判定。",
+    "detail": "docs/DETAIL.md"
+  }
+}
