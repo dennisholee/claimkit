@@ -33,6 +33,9 @@ claimkit_verify(repo: "...", tier: "build", scope: "package")
 
 ## Limitations
 
+- `repo` must be an absolute path. The plugin runs the CLI with its own working directory, so a
+  relative path would resolve to the claimkit checkout instead of your session; relative input is
+  rejected with an explanatory error.
 - The repository must expose `docs/team/event-correlation-aggregation/acceptance-matrix.csv` and
   `acceptance-evidence.yaml`; the adapter is specific to that layout.
 - `release-run` and `script` verifiers are never auto-verifiable, so those claims report `MISSING`.

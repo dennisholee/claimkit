@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url'
 
 import { defineTool } from '@deepseek-ai/dsh-tools'
 
+import { requireAbsoluteRepo } from './paths.js'
+
 export const name = 'claimkit'
 export const inject = ['tools']
 
@@ -122,7 +124,8 @@ export function apply(ctx) {
         async execute(args, exec) {
           exec.signal.throwIfAborted()
 
-          const argv = ['--repo', args.repo, '--json']
+          const repo = requireAbsoluteRepo(args.repo)
+          const argv = ['--repo', repo, '--json']
           if (args.tier !== undefined) argv.push('--tier', args.tier)
           if (args.scope !== undefined) argv.push('--scope', args.scope)
 

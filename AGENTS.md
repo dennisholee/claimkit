@@ -21,8 +21,9 @@ Never report a change as done without the command and its output.
 node --test
 ```
 
-No dependencies: Node 22.18+ runs TypeScript natively and provides the test runner. Do not add a
-build step, a bundler, or a test framework unless the core demands it.
+No runtime dependencies: Node 22.18+ runs TypeScript natively and provides the test runner. Do not
+add a build step or a test framework. `typescript` and `@types/node` are devDependencies used only by
+`npm run typecheck`; the test suite must stay runnable without `npm install`.
 
 ## Boundaries
 

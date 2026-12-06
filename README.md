@@ -59,10 +59,12 @@ defect in the tool.
 
 ## Quick start
 
-Requires Node 22.18+ (native TypeScript, built-in test runner). No dependencies.
+Requires Node 22.18+ (native TypeScript, built-in test runner). The test suite needs no
+dependencies; `npm install` only adds TypeScript for type checking.
 
 ```bash
-node --test                                    # run the suite
+node --test                                    # run the suite (no install needed)
+npm install && npm run typecheck               # type check
 node src/cli/verify.ts --repo ../EventAggregatorWS --summary
 node src/cli/verify.ts --repo ../EventAggregatorWS --tier build --scope package --summary
 node src/cli/verify.ts --manifest tests/fixtures/manifests/example.json
