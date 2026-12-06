@@ -16,6 +16,8 @@ export interface ResolveInput {
   head: string
   /** Repo-relative paths changed since the evidence commits. */
   changedPaths: readonly string[]
+  /** Paths changed since each evidence commit; overrides `changedPaths`. */
+  changedPathsByCommit?: Readonly<Record<string, readonly string[]>>
   /** Clock override for waiver expiry. */
   now?: Date
 }
@@ -120,7 +122,9 @@ export function resolve(input: ResolveInput): VerdictRow[] {
           }
     }
 
-    const touched = input.changedPaths.filter((path) => withinScope(path, scopes))
+    const touched = (input.changedPathsByCommit?.[best.commit] ?? input.changedPaths).filter(
+      (path) => withinScope(path, scopes),
+    )
     if (touched.length > 0) {
       return {
         claim: claim.id,

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * claimkit verify — compute verdicts for a claim manifest.
+ * claimkit verify — compute verdicts for a claim manifest or a real repository.
  *
  * Exit code is 1 when any claim is STALE, MISSING, or UNVERIFIABLE, so the
  * command can gate a pipeline without parsing output.
@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
 import { resolve } from '../core/resolver.ts'
-import type { Claim, EvidenceRecord, Verdict } from '../core/model.ts'
+import type { Claim, EvidenceRecord, Verdict, VerdictRow } from '../core/model.ts'
+import { verifyRepo } from '../adapters/project.ts'
 
 interface Manifest {
   head: string
@@ -22,55 +23,87 @@ const FAILING: ReadonlySet<Verdict> = new Set(['STALE', 'MISSING', 'UNVERIFIABLE
 
 function usage(): string {
   return [
-    'Usage: claimkit verify --manifest <path> [--json]',
+    'Usage:',
+    '  claimkit verify --repo <path>            verify a repository',
+    '  claimkit verify --manifest <path>        verify a manifest file',
     '',
-    'Reads a claim manifest:',
-    '  { "head", "changedPaths", "claims", "evidence" }',
+    'Options:',
+    '  -r, --repo <path>        repository root',
+    '  -m, --manifest <path>    manifest JSON: { head, changedPaths, claims, evidence }',
+    '      --json               emit JSON instead of a table',
+    '      --summary            print verdict counts after the table',
+    '  -h, --help               show this help',
     '',
     'Exit code 1 when any claim is STALE, MISSING, or UNVERIFIABLE.',
   ].join('\n')
 }
 
+function printTable(rows: readonly VerdictRow[]): void {
+  const header = ['CLAIM', 'VERDICT', 'EVIDENCE', 'REASON']
+  const body = rows.map((row) => [row.claim, row.verdict, row.evidence ?? '-', row.reason])
+  const widths = header.map((title, index) =>
+    Math.max(title.length, ...body.map((cells) => (cells[index] ?? '').length)),
+  )
+  const line = (cells: string[]): string =>
+    cells.map((cell, index) => cell.padEnd(widths[index] ?? 0)).join('  ').trimEnd()
+
+  process.stdout.write(`${line(header)}\n`)
+  for (const cells of body) process.stdout.write(`${line(cells)}\n`)
+}
+
+function printSummary(rows: readonly VerdictRow[]): void {
+  const counts = new Map<Verdict, number>()
+  for (const row of rows) counts.set(row.verdict, (counts.get(row.verdict) ?? 0) + 1)
+  const order: Verdict[] = ['PASS', 'STALE', 'MISSING', 'UNVERIFIABLE', 'WAIVED']
+  const parts = order
+    .filter((verdict) => counts.has(verdict))
+    .map((verdict) => `${verdict}=${counts.get(verdict) ?? 0}`)
+  process.stdout.write(`\n${rows.length} claims: ${parts.join('  ')}\n`)
+}
+
 function main(): number {
   const { values } = parseArgs({
     options: {
+      repo: { type: 'string', short: 'r' },
       manifest: { type: 'string', short: 'm' },
       json: { type: 'boolean', default: false },
+      summary: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   })
 
-  if (values.help === true || values.manifest === undefined) {
+  if (values.help === true) {
     process.stdout.write(`${usage()}\n`)
-    return values.help === true ? 0 : 2
+    return 0
+  }
+  if (values.repo === undefined && values.manifest === undefined) {
+    process.stderr.write(`${usage()}\n`)
+    return 2
   }
 
-  const manifest = JSON.parse(readFileSync(values.manifest, 'utf8')) as Manifest
-  const rows = resolve({
-    claims: manifest.claims,
-    evidence: manifest.evidence,
-    head: manifest.head,
-    changedPaths: manifest.changedPaths,
-  })
+  let head = ''
+  let rows: VerdictRow[]
+
+  if (values.repo !== undefined) {
+    const report = verifyRepo(values.repo)
+    head = report.head
+    rows = report.rows
+  } else {
+    const manifest = JSON.parse(readFileSync(values.manifest as string, 'utf8')) as Manifest
+    head = manifest.head
+    rows = resolve({
+      claims: manifest.claims,
+      evidence: manifest.evidence,
+      head: manifest.head,
+      changedPaths: manifest.changedPaths,
+    })
+  }
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify({ head: manifest.head, rows }, null, 2)}\n`)
+    process.stdout.write(`${JSON.stringify({ head, rows }, null, 2)}\n`)
   } else {
-    const header = ['CLAIM', 'VERDICT', 'EVIDENCE', 'REASON']
-    const body = rows.map((row) => [
-      row.claim,
-      row.verdict,
-      row.evidence ?? '-',
-      row.reason,
-    ])
-    const widths = header.map((title, index) =>
-      Math.max(title.length, ...body.map((cells) => (cells[index] ?? '').length)),
-    )
-    const line = (cells: string[]): string =>
-      cells.map((cell, index) => cell.padEnd(widths[index] ?? 0)).join('  ').trimEnd()
-
-    process.stdout.write(`${line(header)}\n`)
-    for (const cells of body) process.stdout.write(`${line(cells)}\n`)
+    printTable(rows)
+    if (values.summary === true) printSummary(rows)
   }
 
   return rows.some((row) => FAILING.has(row.verdict)) ? 1 : 0

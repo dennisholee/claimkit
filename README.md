@@ -35,6 +35,7 @@ Requires Node 22.18+ (native TypeScript, built-in test runner). No dependencies.
 
 ```bash
 node --test                                    # run the suite
+node src/cli/verify.ts --repo ../EventAggregatorWS --summary
 node src/cli/verify.ts --manifest tests/fixtures/manifests/example.json
 node src/cli/verify.ts -m tests/fixtures/manifests/example.json --json
 ```
