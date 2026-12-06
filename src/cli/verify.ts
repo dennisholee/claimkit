@@ -51,14 +51,29 @@ function printTable(rows: readonly VerdictRow[]): void {
   for (const cells of body) process.stdout.write(`${line(cells)}\n`)
 }
 
-function printSummary(rows: readonly VerdictRow[]): void {
+function tally(rows: readonly VerdictRow[]): string {
   const counts = new Map<Verdict, number>()
   for (const row of rows) counts.set(row.verdict, (counts.get(row.verdict) ?? 0) + 1)
   const order: Verdict[] = ['PASS', 'STALE', 'MISSING', 'UNVERIFIABLE', 'WAIVED']
-  const parts = order
+  return order
     .filter((verdict) => counts.has(verdict))
     .map((verdict) => `${verdict}=${counts.get(verdict) ?? 0}`)
-  process.stdout.write(`\n${rows.length} claims: ${parts.join('  ')}\n`)
+    .join('  ')
+}
+
+function printSummary(rows: readonly VerdictRow[]): void {
+  process.stdout.write(`\n${rows.length} claims: ${tally(rows)}\n`)
+
+  const tiers = new Map<string, VerdictRow[]>()
+  for (const row of rows) {
+    const key = row.tier ?? '(no tier)'
+    tiers.set(key, [...(tiers.get(key) ?? []), row])
+  }
+  if (tiers.size > 1) {
+    for (const [tier, group] of [...tiers].sort()) {
+      process.stdout.write(`  ${tier.padEnd(12)} ${group.length} claims: ${tally(group)}\n`)
+    }
+  }
 }
 
 function main(): number {
@@ -67,6 +82,7 @@ function main(): number {
       repo: { type: 'string', short: 'r' },
       manifest: { type: 'string', short: 'm' },
       scope: { type: 'string', default: 'module' },
+      tier: { type: 'string', default: 'all' },
       json: { type: 'boolean', default: false },
       summary: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
@@ -99,6 +115,10 @@ function main(): number {
       head: manifest.head,
       changedPaths: manifest.changedPaths,
     })
+  }
+
+  if (values.tier !== undefined && values.tier !== 'all') {
+    rows = rows.filter((row) => row.tier === values.tier)
   }
 
   if (values.json === true) {

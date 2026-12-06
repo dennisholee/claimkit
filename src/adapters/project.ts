@@ -115,6 +115,7 @@ export function verifyRepo(repoPath: string, policy: ScopePolicy = 'module'): Pr
     claims.push({
       id,
       statement: (row[statementAt] ?? '').trim(),
+      tier: (row[tierAt] ?? '').trim() || undefined,
       scope: [...scopes],
       verifiers,
       waiver: waiverFrom(row[waiverAt]),

@@ -29,6 +29,8 @@ export interface Waiver {
 export interface Claim {
   id: string
   statement?: string
+  /** Reporting tier, e.g. `build` or `release`. Does not affect the verdict. */
+  tier?: string
   /** Repo-relative path prefixes; a change inside one invalidates the claim. */
   scope?: string[]
   verifiers: Verifier[]
@@ -57,4 +59,6 @@ export interface VerdictRow {
   verdict: Verdict
   reason: string
   evidence?: string
+  /** Copied from the claim so callers can group without re-reading input. */
+  tier?: string
 }

@@ -74,7 +74,7 @@ function newest(records: readonly EvidenceRecord[]): EvidenceRecord {
 export function resolve(input: ResolveInput): VerdictRow[] {
   const now = input.now ?? new Date()
 
-  return input.claims.map((claim): VerdictRow => {
+  const rows = input.claims.map((claim): VerdictRow => {
     const waiver = claim.waiver
     if (isActive(waiver, now)) {
       return {
@@ -140,5 +140,10 @@ export function resolve(input: ResolveInput): VerdictRow[] {
       reason: `no scoped changes since ${best.commit}`,
       evidence: best.id,
     }
+  })
+
+  return rows.map((row, index) => {
+    const tier = input.claims[index]?.tier
+    return tier === undefined ? row : { ...row, tier }
   })
 }

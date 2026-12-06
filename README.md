@@ -41,6 +41,22 @@ Choose it only when you accept that trade-off.
 Measured on one Java repository with the same evidence: module scope gave `PASS=1 STALE=51`, package
 scope gave `PASS=20 STALE=32`. The 19-verdict difference is the concrete cost of the coarse rule.
 
+### Tiers
+
+Claims carry the tier recorded in the source matrix (`build`, `release`, `non-matrix`). The tier
+never affects a verdict; it only groups the report so an expected gap does not drown the real one.
+
+```text
+80 claims: PASS=20  STALE=32  MISSING=25  WAIVED=3
+  build        47 claims: PASS=19  STALE=21  MISSING=4   WAIVED=3
+  non-matrix   13 claims: STALE=9   MISSING=4
+  release      20 claims: PASS=1   STALE=2   MISSING=17
+```
+
+`--tier build` prints only the build tier. Release claims are `MISSING` because no release-run
+evidence is recorded in the repository, which is a fact about the evidence corpus rather than a
+defect in the tool.
+
 ## Quick start
 
 Requires Node 22.18+ (native TypeScript, built-in test runner). No dependencies.
@@ -48,6 +64,7 @@ Requires Node 22.18+ (native TypeScript, built-in test runner). No dependencies.
 ```bash
 node --test                                    # run the suite
 node src/cli/verify.ts --repo ../EventAggregatorWS --summary
+node src/cli/verify.ts --repo ../EventAggregatorWS --tier build --scope package --summary
 node src/cli/verify.ts --manifest tests/fixtures/manifests/example.json
 node src/cli/verify.ts -m tests/fixtures/manifests/example.json --json
 ```
